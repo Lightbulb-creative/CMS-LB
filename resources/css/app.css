@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import './theme-zagnansk.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../packages/cms-core/resources/views/**/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+[x-cloak] {
+    display: none !important;
+}
+
+.cms-prose h2 {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.cms-prose h3 {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.cms-prose ul { list-style-type: disc; padding-left: 1.5rem; }
+.cms-prose ol { list-style-type: decimal; padding-left: 1.5rem; }
+.cms-prose a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.cms-prose blockquote { border-left: 4px solid var(--border-strong); padding-left: 1rem; font-style: italic; }
+.cms-prose table { width: 100%; border-collapse: collapse; }
+.cms-prose th, .cms-prose td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }

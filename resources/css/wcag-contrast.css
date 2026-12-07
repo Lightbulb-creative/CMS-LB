@@ -1,0 +1,94 @@
+/* Skalowanie rozmiaru czcionki WCAG 2.1 AA (oparte na rem) */
+html[data-wcag-font="100"] {
+    font-size: 100%;
+}
+
+html[data-wcag-font="125"] {
+    font-size: 125%;
+}
+
+html[data-wcag-font="150"] {
+    font-size: 150%;
+}
+
+/* Podkreślenie wszystkich linków */
+html[data-wcag-underline="1"] a {
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+}
+
+/* Tryb wysokiego kontrastu: Czarno-żółty (tło #000, tekst #ff0) */
+html[data-wcag-contrast="black-yellow"],
+html[data-wcag-contrast="black-yellow"] body,
+html[data-wcag-contrast="black-yellow"] header,
+html[data-wcag-contrast="black-yellow"] main,
+html[data-wcag-contrast="black-yellow"] footer,
+html[data-wcag-contrast="black-yellow"] section,
+html[data-wcag-contrast="black-yellow"] article,
+html[data-wcag-contrast="black-yellow"] div,
+html[data-wcag-contrast="black-yellow"] nav,
+html[data-wcag-contrast="black-yellow"] details {
+    background-color: #000000 !important;
+    color: #ffff00 !important;
+    border-color: #ffff00 !important;
+}
+
+html[data-wcag-contrast="black-yellow"] a,
+html[data-wcag-contrast="black-yellow"] h1,
+html[data-wcag-contrast="black-yellow"] h2,
+html[data-wcag-contrast="black-yellow"] h3,
+html[data-wcag-contrast="black-yellow"] p,
+html[data-wcag-contrast="black-yellow"] li,
+html[data-wcag-contrast="black-yellow"] span,
+html[data-wcag-contrast="black-yellow"] label,
+html[data-wcag-contrast="black-yellow"] dt,
+html[data-wcag-contrast="black-yellow"] dd {
+    color: #ffff00 !important;
+}
+
+html[data-wcag-contrast="black-yellow"] button,
+html[data-wcag-contrast="black-yellow"] input,
+html[data-wcag-contrast="black-yellow"] textarea,
+html[data-wcag-contrast="black-yellow"] select {
+    background-color: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+/* Tryb wysokiego kontrastu: Żółto-czarny (tło #ff0, tekst #000) */
+html[data-wcag-contrast="yellow-black"],
+html[data-wcag-contrast="yellow-black"] body,
+html[data-wcag-contrast="yellow-black"] header,
+html[data-wcag-contrast="yellow-black"] main,
+html[data-wcag-contrast="yellow-black"] footer,
+html[data-wcag-contrast="yellow-black"] section,
+html[data-wcag-contrast="yellow-black"] article,
+html[data-wcag-contrast="yellow-black"] div,
+html[data-wcag-contrast="yellow-black"] nav,
+html[data-wcag-contrast="yellow-black"] details {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+}
+
+html[data-wcag-contrast="yellow-black"] a,
+html[data-wcag-contrast="yellow-black"] h1,
+html[data-wcag-contrast="yellow-black"] h2,
+html[data-wcag-contrast="yellow-black"] h3,
+html[data-wcag-contrast="yellow-black"] p,
+html[data-wcag-contrast="yellow-black"] li,
+html[data-wcag-contrast="yellow-black"] span,
+html[data-wcag-contrast="yellow-black"] label,
+html[data-wcag-contrast="yellow-black"] dt,
+html[data-wcag-contrast="yellow-black"] dd {
+    color: #000000 !important;
+}
+
+html[data-wcag-contrast="yellow-black"] button,
+html[data-wcag-contrast="yellow-black"] input,
+html[data-wcag-contrast="yellow-black"] textarea,
+html[data-wcag-contrast="yellow-black"] select {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+}

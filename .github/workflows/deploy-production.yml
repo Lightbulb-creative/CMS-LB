@@ -1,0 +1,64 @@
+name: Deploy produkcyjny na dhosting.pl (EWH)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Konfiguracja PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, zip, pdo_mysql, gd, exif, intl, bcmath
+
+      - name: Konfiguracja Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Budowanie pakietu produkcyjnego (bez dev-dependencies)
+        run: |
+          composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+          npm ci
+          npm run build
+
+      - name: Konfiguracja klucza SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DHOSTING_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${{ secrets.DHOSTING_SSH_PORT || 22 }}" "${{ secrets.DHOSTING_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Transfer nowego wydania (rsync) i atomowe przełączenie
+        env:
+          RELEASE_NAME: ${{ github.run_number }}_${{ github.sha }}
+        run: |
+          TARGET="${{ secrets.DHOSTING_USER }}@${{ secrets.DHOSTING_HOST }}"
+          SSH_PORT="${{ secrets.DHOSTING_SSH_PORT || 22 }}"
+          REMOTE_RELEASE="${{ secrets.DHOSTING_APP_ROOT }}/releases/${RELEASE_NAME}"
+
+          ssh -p "${SSH_PORT}" "${TARGET}" "mkdir -p '${REMOTE_RELEASE}'"
+
+          rsync -az --delete \
+            -e "ssh -p ${SSH_PORT}" \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='tests' \
+            --exclude='storage' \
+            --exclude='.env' \
+            --exclude='database/database.sqlite' \
+            ./ "${TARGET}:${REMOTE_RELEASE}/"
+
+          ssh -p "${SSH_PORT}" "${TARGET}" \
+            "APP_ROOT='${{ secrets.DHOSTING_APP_ROOT }}' PHP_BIN='php84' RELEASE_NAME='${RELEASE_NAME}' APP_URL='${{ secrets.APP_URL }}' CMS_OPCACHE_RESET_TOKEN='${{ secrets.CMS_OPCACHE_RESET_TOKEN }}' bash '${REMOTE_RELEASE}/deploy/deploy.sh'"
