@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Core\Filament\Widgets;
 
+use App\Models\User;
 use Cms\Core\Models\Event;
 use Cms\Core\Models\Post;
 use Cms\Core\Models\Site;
@@ -15,8 +16,22 @@ class CmsOverviewWidget extends StatsOverviewWidget
     protected function getStats(): array
     {
         $user = auth()->user();
-        $siteId = ($user && ! $user->isSuperAdmin()) ? $user->site_id : null;
 
+        if ($user?->isSuperAdmin()) {
+            $sitesCount = Site::query()->where('is_active', true)->count();
+            $clientUsersCount = User::query()->whereNotNull('site_id')->count();
+
+            return [
+                Stat::make('Aktywne strony klientów', (string) $sitesCount)
+                    ->description('Kliknij Strony (Klienci), aby zarządzać wybraną stroną')
+                    ->color('primary'),
+                Stat::make('Użytkownicy na stronach klientów', (string) $clientUsersCount)
+                    ->description('Admini klientów, Redaktorzy i Autorzy')
+                    ->color('success'),
+            ];
+        }
+
+        $siteId = $user?->site_id;
         $postsQuery = Post::query()->when($siteId, fn ($q) => $q->where('site_id', $siteId));
         $eventsQuery = Event::query()->when($siteId, fn ($q) => $q->where('site_id', $siteId));
 
@@ -24,23 +39,13 @@ class CmsOverviewWidget extends StatsOverviewWidget
         $draftPosts = (clone $postsQuery)->whereIn('status', ['draft', 'in_review'])->count();
         $upcomingEvents = (clone $eventsQuery)->upcoming()->count();
 
-        $stats = [];
-
-        if ($user?->isSuperAdmin()) {
-            $sitesCount = Site::query()->where('is_active', true)->count();
-            $stats[] = Stat::make('Aktywne strony klientów', (string) $sitesCount)
-                ->description('Zarządzanie w zakładce Strony (Klienci)')
-                ->color('primary');
-        }
-
-        $stats[] = Stat::make('Opublikowane aktualności', (string) $publishedPosts)
-            ->description($draftPosts > 0 ? "Szkice / do akceptacji: {$draftPosts}" : 'Wszystkie aktualności opublikowane')
-            ->color('success');
-
-        $stats[] = Stat::make('Nadchodzące wydarzenia', (string) $upcomingEvents)
-            ->description('Widoczne w kalendarzu na stronie głównej')
-            ->color('info');
-
-        return $stats;
+        return [
+            Stat::make('Opublikowane aktualności', (string) $publishedPosts)
+                ->description($draftPosts > 0 ? "Szkice / do akceptacji: {$draftPosts}" : 'Wszystkie aktualności opublikowane')
+                ->color('success'),
+            Stat::make('Nadchodzące wydarzenia', (string) $upcomingEvents)
+                ->description('Widoczne w kalendarzu na stronie')
+                ->color('info'),
+        ];
     }
 }

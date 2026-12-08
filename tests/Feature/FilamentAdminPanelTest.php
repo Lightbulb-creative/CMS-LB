@@ -29,15 +29,37 @@ class FilamentAdminPanelTest extends TestCase
         $site = Site::query()->where('slug', 'gmina-zagnansk')->firstOrFail();
         $prefix = '/'.trim((string) config('cms.admin_path', 'panel'), '/');
 
+        // Ekran logowania ma neutralną nazwę „Panel CMS” (bez Gmina Zagnańsk)
+        $this->get($prefix.'/login')
+            ->assertOk()
+            ->assertSee('Panel CMS')
+            ->assertDontSee('Gmina Zagnańsk');
+
         $this->actingAs($superAdmin);
 
-        $this->get($prefix)->assertOk();
-        $this->get($prefix.'/posts')->assertOk();
-        $this->get($prefix.'/posts/create')->assertOk();
-        $this->get($prefix.'/events')->assertOk();
-        $this->get($prefix.'/sites')->assertOk()->assertSee('Gmina Zagnańsk');
-        $this->get($prefix.'/sites/'.$site->id.'/edit')->assertOk()->assertSee('Użytkownicy przypisani do tej strony');
-        $this->get($prefix.'/users')->assertOk();
+        // Na poziomie ogólnym SuperAdmin widzi „Panel Admina” bez globalnych Aktualności/Wydarzeń w menu
+        $this->get($prefix)
+            ->assertOk()
+            ->assertSee('Panel Admina')
+            ->assertSee('Strony (Klienci)')
+            ->assertDontSee('Gmina Zagnańsk');
+
+        $this->get($prefix.'/sites')
+            ->assertOk()
+            ->assertSee('Panel Admina')
+            ->assertSee('Gmina Zagnańsk');
+
+        // Dopiero po wejściu w konkretną stronę (domyślny widok ViewSite bez formularza edycji)
+        // w nagłówku pojawia się „Gmina Zagnańsk” + zakładki relacji oraz ukryte „Ustawienia techniczne”
+        $this->get($prefix.'/sites/'.$site->id)
+            ->assertOk()
+            ->assertSee('Gmina Zagnańsk')
+            ->assertSee('Użytkownicy przypisani do tej strony')
+            ->assertSee('Aktualności tej strony')
+            ->assertSee('Wydarzenia tej strony')
+            ->assertSee('Ustawienia techniczne');
+
+        $this->get($prefix.'/users')->assertOk()->assertSee('Panel Admina');
 
         // Ukryte moduły nie są zarejestrowane
         $this->get($prefix.'/pages')->assertNotFound();

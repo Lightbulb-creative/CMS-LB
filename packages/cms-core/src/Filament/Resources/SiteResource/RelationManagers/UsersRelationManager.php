@@ -32,6 +32,11 @@ class UsersRelationManager extends RelationManager
 
     protected static ?string $pluralModelLabel = 'Użytkownicy';
 
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([

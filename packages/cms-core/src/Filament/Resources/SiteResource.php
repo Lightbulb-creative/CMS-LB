@@ -7,12 +7,16 @@ namespace Cms\Core\Filament\Resources;
 use BackedEnum;
 use Cms\Core\Enums\RoleName;
 use Cms\Core\Filament\Resources\SiteResource\Pages;
+use Cms\Core\Filament\Resources\SiteResource\RelationManagers\EventsRelationManager;
+use Cms\Core\Filament\Resources\SiteResource\RelationManagers\PostsRelationManager;
 use Cms\Core\Filament\Resources\SiteResource\RelationManagers\UsersRelationManager;
 use Cms\Core\Models\Site;
-use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
@@ -34,17 +38,38 @@ class SiteResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Strony (Klienci)';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 1;
 
     public static function shouldRegisterNavigation(): bool
     {
         return (bool) auth()->user()?->isSuperAdmin();
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Informacje o stronie')
+                ->columns(3)
+                ->columnSpanFull()
+                ->compact()
+                ->schema([
+                    TextEntry::make('domain')
+                        ->label('Domena')
+                        ->placeholder('Nie przypisano'),
+                    IconEntry::make('is_active')
+                        ->label('Status')
+                        ->boolean(),
+                    TextEntry::make('description')
+                        ->label('Opis')
+                        ->placeholder('—'),
+                ]),
+        ]);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Dane strony klienta')
+            Section::make('Ustawienia techniczne strony')
                 ->columns(2)
                 ->columnSpanFull()
                 ->schema([
@@ -112,8 +137,9 @@ class SiteResource extends Resource
                     ->label('Aktywna')
                     ->boolean(),
             ])
+            ->recordUrl(fn (Site $record): string => static::getUrl('view', ['record' => $record]))
             ->recordActions([
-                EditAction::make()->label('Szczegóły i użytkownicy'),
+                ViewAction::make()->label('Otwórz stronę'),
             ]);
     }
 
@@ -121,6 +147,8 @@ class SiteResource extends Resource
     {
         return [
             UsersRelationManager::class,
+            PostsRelationManager::class,
+            EventsRelationManager::class,
         ];
     }
 
@@ -129,6 +157,7 @@ class SiteResource extends Resource
         return [
             'index' => Pages\ListSites::route('/'),
             'create' => Pages\CreateSite::route('/create'),
+            'view' => Pages\ViewSite::route('/{record}'),
             'edit' => Pages\EditSite::route('/{record}/edit'),
         ];
     }

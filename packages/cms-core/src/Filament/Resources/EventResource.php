@@ -40,7 +40,8 @@ class EventResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return (bool) config('cms.features.events', true);
+        return (bool) config('cms.features.events', true)
+            && ! (bool) auth()->user()?->isSuperAdmin();
     }
 
     public static function getEloquentQuery(): Builder
